@@ -1,0 +1,76 @@
+<div class="min-h-screen">
+  <div class="todo-container">
+    
+    <h1>Todo List</h1>
+    <p class="subtitle">
+        Organize your day efficiently.
+    </p>
+    
+    <form [formGroup]="todoForm" (ngSubmit)="addTodo()">
+      <div class="add-form-wrapper">
+        <input
+          type="text"
+          formControlName="text"
+          placeholder="What needs to be done?"
+          class="add-input"
+        >
+        <button
+          type="submit"
+          [disabled]="todoForm.invalid"
+          class="add-button"
+        >
+          Add
+        </button>
+      </div>
+      <p *ngIf="todoForm.controls.text.invalid && todoForm.controls.text.touched" style="color: red; font-size: 0.875rem; margin-top: 8px;">
+        Please enter task text.
+      </p>
+    </form>
+
+    <div class="filter-controls">
+      <div class="filter-group">
+        <button 
+          (click)="setFilter('all')"
+          [class.active]="todoService.filter() === 'all'"
+          class="filter-btn"
+        >
+          All
+        </button>
+        <button 
+          (click)="setFilter('active')"
+          [class.active]="todoService.filter() === 'active'"
+          class="filter-btn"
+        >
+          Active
+        </button>
+        <button 
+          (click)="setFilter('completed')"
+          [class.active]="todoService.filter() === 'completed'"
+          class="filter-btn"
+        >
+          Completed
+        </button>
+      </div>
+      
+      <span class="count-badge">
+        Remaining: <strong>{{ todoService.activeCount() }}</strong>
+      </span>
+    </div>
+
+    <ul *ngIf="todoService.filteredTodos().length > 0; else emptyList" style="list-style: none; padding: 0;" class="space-y-4">
+      <app-todo-item 
+        *ngFor="let todo of todoService.filteredTodos()"
+        [todo]="todo"
+        (toggle)="todoService.toggleTodo($event)"
+        (remove)="todoService.removeTodo($event)"
+      ></app-todo-item>
+    </ul>
+    
+    <ng-template #emptyList>
+      <div class="empty-list-message">
+        No tasks! Time to relax or add new ones.
+      </div>
+    </ng-template>
+
+  </div>
+</div>
